@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Word Quest">
+<title>Word Quest · Flash Card คำศัพท์</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --panel:#1a1c3d; --panel2:#24275a;
+  --gold:#ffd84a; --gold2:#e09b2d;
+  --green:#46d17a; --red:#ff5b6e; --cyan:#5ee7ff; --purple:#9b6bff;
+  --txt:#f4f1ff; --muted:#9aa0d0; --ink:#0b0b1e;
+  --font:'Pixelify Sans','Mitr',system-ui,sans-serif;
+  --font2:'Press Start 2P','Mitr',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--font);
+  background:linear-gradient(180deg,#070920 0%,#141a4a 45%,#3a2466 80%,#5a2d63 100%) fixed;
+  color:var(--txt);min-height:100vh;min-height:100dvh;
+  overscroll-behavior:none;touch-action:manipulation;overflow-x:hidden;
+}
+
+/* ============ ฉากหลัง ============ */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;background:#fff;animation:twinkle var(--d) steps(2) infinite;animation-delay:var(--delay)}
+@keyframes twinkle{50%{opacity:.15}}
+.moon-glow{position:absolute;top:calc(env(safe-area-inset-top) + 70px);right:9%;width:56px;height:56px;border-radius:50%;box-shadow:0 0 60px 20px rgba(255,236,170,.25)}
+.moon{
+  position:absolute;top:calc(env(safe-area-inset-top) + 70px);right:9%;width:56px;height:56px;
+  background:radial-gradient(circle at 32% 40%,#e6d49c 0 12%,transparent 13%),
+             radial-gradient(circle at 66% 66%,#e6d49c 0 9%,transparent 10%),#fff4cf;
+  clip-path:polygon(33% 0,67% 0,67% 8%,83% 8%,83% 17%,92% 17%,92% 33%,100% 33%,100% 67%,92% 67%,92% 83%,83% 83%,83% 92%,67% 92%,67% 100%,33% 100%,33% 92%,17% 92%,17% 83%,8% 83%,8% 67%,0 67%,0 33%,8% 33%,8% 17%,17% 17%,17% 8%,33% 8%);
+}
+.hill{position:absolute;left:0;right:0;bottom:0}
+.hill.back{height:170px;background:#2b2160}
+.hill.front{height:110px;background:#17123a}
+.firefly{
+  position:absolute;width:4px;height:4px;background:#ffe98a;
+  box-shadow:0 0 8px 2px rgba(255,220,100,.7);
+  animation:fly var(--d) ease-in-out infinite alternate,blink 1.6s steps(2) infinite;
+}
+@keyframes fly{to{transform:translate(var(--x),var(--y))}}
+@keyframes blink{50%{opacity:.25}}
+
+/* ============ กรอบพิกเซล ============ */
+.pxb{
+  --c:#f4e4bc;
+  box-shadow:
+    0 -4px 0 0 var(--c),0 4px 0 0 var(--c),-4px 0 0 0 var(--c),4px 0 0 0 var(--c),
+    inset -4px -4px 0 0 rgba(0,0,0,.3),inset 4px 4px 0 0 rgba(255,255,255,.1);
+}
+
+/* ============ Header / HUD ============ */
+header{position:relative;z-index:2;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;text-align:center}
+header h1{
+  font-family:var(--font2);font-size:1rem;color:var(--gold);letter-spacing:1px;
+  text-shadow:3px 3px 0 #8a3b12,0 0 14px rgba(255,200,80,.45);
+  animation:titleFloat 2.4s steps(4) infinite alternate;
+}
+@keyframes titleFloat{to{transform:translateY(-3px)}}
+header .sub{font-size:.8rem;color:#cfc8ff;margin-top:6px}
+header .date{font-size:.75rem;color:var(--muted);margin-top:2px}
+.hud{display:flex;align-items:center;gap:12px;max-width:536px;margin:12px auto 0;padding:0 4px}
+.lv{font-family:var(--font2);font-size:.6rem;background:var(--purple);color:#fff;padding:7px 8px;margin:4px;white-space:nowrap;text-shadow:2px 2px 0 #3b1f80}
+.xpbar{flex:1;height:18px;background:#0d0f26;position:relative;margin:4px;--c:#4a4f9a}
+.xpfill{height:100%;width:0;background:repeating-linear-gradient(90deg,#5ee7ff 0 6px,#38b6d6 6px 8px);transition:width .6s steps(10)}
+.xptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font2);font-size:.45rem;color:#fff;text-shadow:1px 1px 0 #000}
+.mute{width:38px;height:38px;border:none;background:#2f3270;font-size:1.1rem;margin:4px;--c:#4a4f9a}
+
+/* ============ Layout ============ */
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:4px 12px calc(96px + env(safe-area-inset-bottom))}
+.panel{display:none;background:var(--panel);padding:18px 16px;margin:4px}
+.panel.active{display:block;animation:panelIn .35s steps(5)}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px)}}
+.panel.shake{animation:shake .4s steps(8)}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-9px,2px)}40%{transform:translate(9px,-2px)}60%{transform:translate(-6px,1px)}80%{transform:translate(6px,0)}}
+
+/* ============ Tabbar ============ */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+  background:#12142e;box-shadow:0 -4px 0 0 var(--gold2),0 -8px 0 0 var(--ink);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+  flex:1;border:none;background:none;padding:9px 0 7px;font-family:var(--font);
+  font-size:.8rem;color:#7a80b8;display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.tabbar .ic{font-size:1.45rem;display:block}
+.tabbar button.active{color:var(--gold);background:rgba(255,216,74,.08);box-shadow:inset 0 4px 0 0 var(--gold)}
+.tabbar button.active .ic{animation:hop .8s steps(3) infinite alternate}
+@keyframes hop{to{transform:translateY(-4px)}}
+
+/* ============ Stats ============ */
+.stats{display:flex;gap:12px;margin-bottom:12px}
+.stats>div{flex:1;text-align:center;background:#12142e;padding:10px 4px;margin:4px;--c:#3a3f80}
+.stats b{display:block;font-family:var(--font2);font-size:1rem;color:var(--gold);text-shadow:2px 2px 0 #7a3a10}
+.stats span{display:block;font-size:.72rem;color:var(--muted);margin-top:6px}
+
+#combo{height:20px;text-align:center;font-family:var(--font2);font-size:.7rem;color:#ff9b3d;text-shadow:2px 2px 0 #000;margin-bottom:6px}
+#combo.pop{animation:pop .35s steps(3)}
+@keyframes pop{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+
+/* ============ Card ============ */
+.scene{
+  position:relative;perspective:1000px;height:50vh;height:min(50dvh,380px);min-height:240px;
+  margin:4px 4px 10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.scene.enter{animation:cardIn .4s steps(6)}
+@keyframes cardIn{from{transform:translateY(-36px) scale(.85);opacity:0}}
+.card{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;text-align:center;overflow:hidden;
+}
+.front{
+  --c:var(--purple);
+  background:
+    radial-gradient(circle at 50% 45%,rgba(155,107,255,.35),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 8px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 8px),
+    #211d55;
+}
+.front::before,.front::after,.back::before,.back::after{content:'✦';position:absolute;bottom:10px;font-size:1rem}
+.front::before,.back::before{left:14px}
+.front::after,.back::after{right:14px}
+.front::before,.front::after{color:var(--purple);animation:blink 1.2s steps(2) infinite}
+.back::before,.back::after{color:var(--gold2)}
+.magic{
+  position:absolute;width:210px;height:210px;border-radius:50%;
+  border:4px dashed rgba(155,107,255,.35);animation:spin 14s linear infinite;
+}
+.magic::after{content:'';position:absolute;inset:22px;border-radius:50%;border:3px dotted rgba(94,231,255,.3);animation:spin 8s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back{
+  --c:var(--gold2);transform:rotateY(180deg);color:#4a2c0a;
+  background:repeating-linear-gradient(0deg,#f3e2b3 0 6px,#eedaa5 6px 8px);
+}
+.word{
+  position:relative;z-index:1;font-size:2.6rem;font-weight:700;color:#fff;word-break:break-word;
